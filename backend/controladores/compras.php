@@ -28,6 +28,10 @@
 
             $vec = $compras->editar($id, $params);  
         break;
+        case 'eliminar':
+            $id = $_GET['id'];
+            $vec = $compras->eliminar($id);
+        break;
     }
 
     echo json_encode($vec);

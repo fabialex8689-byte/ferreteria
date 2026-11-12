@@ -16,7 +16,7 @@
                     INNER JOIN usuario u ON c.id_usuario = u.id_usuario
                     ORDER BY fecha_registro DESC;
 ";
-            $res = mysqli_query($this->conexion, $sql) or die('No encontro la tabla compras');
+            $res = mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
 
             $vec = [];
             while($row = mysqli_fetch_array($res)){
@@ -27,29 +27,39 @@
         
         public function insertar($params){
             $sql = "INSERT INTO compras(detalle_compra, cantidad, subtotal, iva, total, fecha_registro, id_producto, id_proveedor, id_usuario) 
-                    VALUES('$params->detalle_compra', $params->cantidad, $params->subtotal, $params->iva, $params->total, $params->fecha_registro, $params->id_producto, $params->id_proveedor, $params->id_usuario);
+                    VALUES('$params->detalle_compra', $params->cantidad, $params->subtotal, $params->iva, $params->total, '$params->fecha_registro', $params->id_producto, $params->id_proveedor, $params->id_usuario)";
 
-            mysqli_query($this->conexion, $sql) or die('No inserto el registro')";
+            mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
 
             $vec = [];
             $vec['resultado'] = "OK";
-            $vec["mensaje"] = "Se inserto el registro";
+            $vec['mensaje'] = "Se inserto el registro";
 
             return $vec;
         }
 
         public function editar($id, $params){        
-            $sql = "UPDATE compras SET detalle_compra = $params->detalle_compra, cantidad = $params->cantidad, subtotal = $params->subtotal, iva = $params->iva, total = $params->total, fecha_registro = $params->fecha_registro, id_producto = $params->id_producto, id_proveedor = $params->id_proveedor, id_usuario = $params->id_usuario WHERE id_compra = $id";
+            $sql = "UPDATE compras SET detalle_compra = '$params->detalle_compra', cantidad = $params->cantidad, subtotal = $params->subtotal, iva = $params->iva, total = $params->total, fecha_registro = '$params->fecha_registro', id_producto = $params->id_producto, id_proveedor = $params->id_proveedor, id_usuario = $params->id_usuario WHERE id_compra = $id";
 
-            mysqli_query($this->conexion, $sql) or die('No edito el registro');
+            mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
 
             $vec = [];
             $vec['resultado'] = "OK";
-            $vec["mensaje"] = "Se edito el registro";
+            $vec['mensaje'] = "Se edito el registro";
 
             return $vec;
         }
         
+        public function eliminar($id) {
+        $sql = "DELETE FROM compras WHERE id_compra = $id";
+        mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
+
+        $vec = [];
+        $vec['resultado'] = "OK";
+        $vec['mensaje'] = "Se elimino el registro";
+        return $vec;
     }
+
+}
 
 ?>

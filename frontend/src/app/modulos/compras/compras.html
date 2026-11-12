@@ -18,29 +18,30 @@
                     </h5>
                 </div>
                 <div class="card-body">
-                    <form>
+                    <form (ngSubmit)="guardarCompra()">
                         <!-- Selección de Producto (id_producto) -->
                         <div class="mb-3">
                             <label class="form-label font-weight-bold">Producto Adquirido</label>
-                            <select class="form-select" required>
+                            <select class="form-select" [(ngModel)]="compraForm.id_producto" name="id_producto" (change)="alSeleccionarProducto()" required>
                                 <option value="" disabled selected>Seleccione el producto...</option>
-                                <!-- Aquí iterarás tu inventario -->
-                                <option value="1">Martillo de Uña Dewalt</option>
-                                <option value="2">Bulto de Cemento Argos</option>
+                                @for (prod of listaProductos; track prod.id_producto) {
+                                    <option [value]="prod.id_producto">{{ prod.nombre }}</option>
+                                }
                             </select>
                         </div>
 
                         <!-- Selección de Proveedor (id_proveedor) -->
                         <div class="mb-3">
                             <label class="form-label font-weight-bold">Proveedor</label>
-                            <select class="form-select" required>
+                            <select class="form-select" [(ngModel)]="compraForm.id_proveedor" name="id_proveedor" required>
                                 <option value="" disabled selected>Seleccione el proveedor...</option>
-                                <!-- Aquí iterarás tus proveedores -->
-                                <option value="1">Distribuidora Ferretera Central</option>
-                                <option value="2">Aceros y Herramientas S.A.</option>
+                                @for (prov of listaProveedores; track prov.id_proveedor) {
+                                    <option [value]="prov.id_proveedor">{{ prov.razon_social }}</option>
+                                }
+                                
                             </select>
                         </div>
-
+                        
                         <div class="row">
                             <!-- Cantidad Comprada -->
                             <div class="col-6 mb-3">
@@ -104,16 +105,14 @@
                         <table class="table table-striped table-hover align-middle mb-0">
                             <thead class="table-secondary">
                                 <tr>
-                                    <th>id_compra</th>
+                                    <th>#</th>
                                     <th>Producto</th>
+                                    <th>Proveedor</th>
                                     <th>Cantidad</th>
                                     <th>Subtotal</th>
-                                    <th>IVA</th>
+                                    <th>iva</th>
                                     <th>Total</th>
-                                    <th>Fecha_registro</th>
-                                    <th>id_producto</th>
-                                    <th>id_proveedor</th>
-                                    <th>id_usuario</th>
+                                    <th>Fecha</th>
                                     <th class="text-center">Acciones</th>
                                 </tr>
                             </thead>
@@ -123,7 +122,8 @@
 
                                     <tr>
                                         <td><strong>#{{ compra.id_compra }}</strong></td>
-                                        <td>{{ compra.producto }}</td>
+                                        <td>{{ compra.inventario }}</td>
+                                        <td>{{ compra.proveedor }}</td>
                                                          
                                         <td><span class="badge bg-primary">{{ compra.cantidad }} unds</span></td>
                                     
@@ -134,19 +134,19 @@
                                         <td><small>{{ compra.fecha_registro }}</small></td>
                                         <!-- SECCIÓN DE ACCIONES CORREGIDA SIN CIERRES DUPLICADOS -->
                                         <td class="text-center">
-                                            <button class="btn btn-warning btn-sm me-2 text-dark" (click)="seleccionarCompra(compra)">
+                                            <button type="button" class="btn btn-warning btn-sm me-2 text-dark" (click)="seleccionarCompra(compra)">
                                                 <i class="bi bi-pencil-square"></i>
                                             </button>
                                         
-                                            <button class="btn btn-danger btn-sm" (click)="borrar(compra.id_compra)">
+                                            <button type="button" class="btn btn-danger btn-sm" (click)="eliminarCompra(compra.id_compra)">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </td>
                                     </tr>
                                 } @empty {
                                     <tr>
-                                        <td colspan="8" class="text-center py-4 text-muted">
-                                            No hay ordenes de compra registradas en el sistema
+                                        <td colspan="9" class="text-center py-3 text-muted">
+                                            No compras registradas.
                                         </td>
                                     </tr>
                                 }
