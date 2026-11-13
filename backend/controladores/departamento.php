@@ -16,20 +16,18 @@
             $vec = $departamento->consulta();
         break;
         case 'eliminar':
-            $id = $_GET['id'];
-            
+            $id = $_GET['id'];     
             $vec = $departamento->eliminar($id);
+        break;
         case 'insertar':
             $json = file_get_contents('php://input');
             $params = json_decode($json);
-
             $vec = $departamento->insertar($params);
         break;
         case 'editar':
             $json = file_get_contents('php://input');
             $id = $_GET['id'];
             $params = json_decode($json);
-
             $vec = $departamento->editar($id, $params);  
         break;
     }

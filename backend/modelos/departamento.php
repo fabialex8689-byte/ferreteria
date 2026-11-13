@@ -10,8 +10,8 @@
         //metodos de clase
 
         public function consulta(){
-            $sql = "SELECT * FROM departamento ORDER BY nombre";
-            $res = mysqli_query($this->conexion, $sql) or die('No encontro la tabla departamento');
+            $sql = "SELECT * FROM departamento ORDER BY nombre ASC";
+            $res = mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
 
             $vec = [];
             while($row = mysqli_fetch_array($res)){
@@ -22,7 +22,7 @@
 
         public function eliminar($id){
             $sql = "DELETE FROM departamento WHERE id_departamento = $id";
-            mysqli_query($this->conexion, $sql) or die('No elimino el registro');
+            mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
 
             $vec = [];
             $vec['resultado'] = "OK";
@@ -33,8 +33,8 @@
         }
 
         public function insertar($params){
-            $sql = "INSERT INTO departamento(nombre) VALUES('params->nombre')";
-            mysqli_query($this->conexion, $sql) or die('No inserto el registro');
+            $sql = "INSERT INTO departamento(nombre) VALUES('$params->nombre')";
+            mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
 
             $vec = [];
             $vec['resultado'] = "OK";
@@ -45,7 +45,7 @@
 
         public function editar($id, $params){
             $sql = "UPDATE departamento SET nombre = '$params->nombre' WHERE id_departamento = $id";
-            mysqli_query($this->conexion, $sql) or die('No edito el registro');
+            mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
 
             $vec = [];
             $vec['resultado'] = "OK";
