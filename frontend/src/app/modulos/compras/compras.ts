@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Inventario as InventarioService } from '../../servicios/inventario';
 import { Proveedor as ProveedorService } from '../../servicios/proveedor';
 import { Compras as ComprasService } from '../../servicios/compras';
+import { Ciudad as CiudadService } from '../../servicios/ciudad';
 
 @Component({
   selector: 'app-compras',
@@ -16,7 +17,11 @@ export class Compras implements OnInit {
   listaProductos: any[] = [];
   listaProveedores: any[] = [];
   listaCompras: any[] = [];
+  listaCiudades: any[] = [];
+
   esEditando: boolean = false;
+  mostrarModalProveedor: boolean = false;
+  
 
   compraForm: any = {
     id_compra: null,
@@ -32,15 +37,25 @@ export class Compras implements OnInit {
     fecha_registro: ''
   };
 
+  nuevoProveedor: any = {
+    razon_social: '',
+    contacto: '',
+    correo: '',
+    direccion: '',
+    id_ciudad: ''
+  };
+
   constructor(
     private sinventario: InventarioService,
     private sproveedor: ProveedorService,
-    private scompras: ComprasService
+    private scompras: ComprasService,
+    private sciudad: CiudadService
   ) { }
 
   ngOnInit(): void {
     this.cargarProductos();
     this.cargarProveedores();
+    this.cargarCiudades();
     this.listarCompras();
   }
 
@@ -56,10 +71,28 @@ export class Compras implements OnInit {
     });
   }
 
+  cargarCiudades(): void {
+    this.sciudad.consulta().subscribe((res: any) => {
+      this.listaCiudades = res;
+    })
+  }
+  
   listarCompras(): void {
     this.scompras.consulta().subscribe((res: any) => {
       this.listaCompras = res;
     });
+  }
+
+  obtenerFechaLocal(): string {
+    const f = new Date();
+    const anio = f.getFullYear();
+    const mes = String(f.getMonth() + 1).padStart(2, '0');
+    const dia = String(f.getDate()).padStart(2, '0');
+    const hora = String(f.getHours()).padStart(2, '0');
+    const min = String(f.getMinutes()).padStart(2, '0');
+    const seg = String(f.getSeconds()).padStart(2, '0');
+    return `${anio}-${mes}-${dia}-${hora}:${min}:${seg}`;
+    
   }
 
   alSeleccionarProducto(): void {
@@ -85,9 +118,8 @@ export class Compras implements OnInit {
       return;
     }
 
-    const ahora = new Date();
-    this.compraForm.fecha_registro = ahora.toISOString().slice(0, 19).replace('T', ' ');
-
+    this.compraForm.fecha_registro = this.obtenerFechaLocal();
+    
     if (this.esEditando) {
       this.scompras.editar(this.compraForm.id_compra, this.compraForm).subscribe((res: any) => {
         if (res.resultado === 'OK') {
@@ -107,6 +139,35 @@ export class Compras implements OnInit {
     }
   }
 
+  guardarNuevoProveedor(): void {
+    if (!this.nuevoProveedor.razon_social || !this.nuevoProveedor.id_ciudad) {
+      alert('Por favor ingrese al menos la razon social y la ciudad.');
+      return;
+    }
+  
+    this.sproveedor.insertar(this.nuevoProveedor).subscribe((res: any) => {
+      if (res.resultado === 'OK') {
+        alert('Proveedor registrado correctamente.');
+        this.mostrarModalProveedor = false;
+
+        this.sproveedor.consulta().subscribe((lista: any) => {
+          this.listaProveedores = lista;
+          const creado = lista.find((p: any) => p.razon_social === this.nuevoProveedor.razon_social);
+          if (creado) {
+            this.compraForm.id_proveedor = creado.id_proveedor;
+          }
+          this.nuevoProveedor = {
+            razon_social: '',
+            contacto: '',
+            correo: '',
+            direccion: '',
+            id_ciudad: ''
+          };
+        });
+      }
+    });
+  }
+  
   seleccionarCompra(item: any): void {
     this.esEditando = true;
     this.compraForm = {
@@ -122,6 +183,7 @@ export class Compras implements OnInit {
       total: Number(item.total),
       fecha_registro: item.fecha_registro
     };
+    this.calcularValores();
   }
 
   eliminarCompra(id: number): void {

@@ -30,18 +30,22 @@
                             </select>
                         </div>
 
-                        <!-- Selección de Proveedor (id_proveedor) -->
+                        <!-- Selección de Proveedor + nuevo proveedor) -->
                         <div class="mb-3">
                             <label class="form-label font-weight-bold">Proveedor</label>
-                            <select class="form-select" [(ngModel)]="compraForm.id_proveedor" name="id_proveedor" required>
-                                <option value="" disabled selected>Seleccione el proveedor...</option>
-                                @for (prov of listaProveedores; track prov.id_proveedor) {
-                                    <option [value]="prov.id_proveedor">{{ prov.razon_social }}</option>
-                                }
-                                
-                            </select>
+                            <div class="input-group">
+                                <select class="form-select" [(ngModel)]="compraForm.id_proveedor" name="id_proveedor" required>
+                                    <option value="" disabled selected>Seleccione el proveedor...</option>
+                                    @for (prov of listaProveedores; track prov.id_proveedor) {
+                                        <option [value]="prov.id_proveedor">{{ prov.razon_social }}</option>
+                                    }                                
+                                </select>
+                                <button type="button" class="btn btn-outline-success" title="Registrar nuevo Proveedor" (click)="mostrarModalProveedor = true">
+                                    <i class="bi bi-person-plus-fill"></i>
+                                </button>
+                            </div>
                         </div>
-                        
+
                         <div class="row">
                             <!-- Cantidad Comprada -->
                             <div class="col-6 mb-3">
@@ -158,3 +162,51 @@
         </div>
     </div>
 </div>
+<!-- MODAL REGISTRO RAPIDO PROVEEDOR -->
+@if (mostrarModalProveedor) {
+    <div class="modal d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content shadow">
+                <div class="modal-header bg-success-subtle text-dark">
+                    <h5 class="modal-title"><i class="bi bi-building-add"></i> Registro Rápido de Proveedor</h5>
+                    <button type="button" class="btn-close" (click)="mostrarModalProveedor = false"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-2">
+                        <label class="form-label fw-bold">Razón Social *</label>
+                        <input type="text" class="form-control" [(ngModel)]="nuevoProveedor.razon_social"
+                        name="razon_social">
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-2">
+                            <label class="form-label fw-bold">Contacto / Teléfono</label>
+                            <input type="text" class="form-control" [(ngModel)]="nuevoProveedor.contacto" name="contacto">
+                        </div>
+                        <div class="col-6 mb-2">
+                            <label class="form-label fw-bold">Ciudad *</label>
+                            <select class="form-select" [(ngModel)]="nuevoProveedor.id_ciudad" name="id_ciudad">
+                                <option value="" disabled selected>Seleccione...</option>
+                                @for (c of listaCiudades; track c.id_ciudad) {
+                                    <option [value]="c.id_ciudad">{{ c.nombre }}</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label fw-bold">Correo Electrónico</label>
+                        <input type="email" class="form-control" [(ngModel)]="nuevoProveedor.correo" name="correo">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label fw-bold">Dirección</label>
+                        <input type="text" class="form-control" [(ngModel)]="nuevoProveedor.direccion" name="direccion">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary"
+                    (click)="mostrarModalProveedor = false">Cancelar</button>
+                    <button type="button" class="btn btn-success" (click)="guardarNuevoProveedor()">Guardar Proveedor</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

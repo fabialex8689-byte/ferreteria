@@ -9,23 +9,39 @@
         <!-- Formulario -->
         <div class="col-md-4 mb-4">
             <div class="card shadow-sm">
-                <div class="card-header text-white" [ngClass]="esEditando ? 'bg-warning text-dark' : 'bg-success'">
-                    <h5 class="card-title mb-0">{{ esEditando ? 'Modificar Ciudad' : 'Registrar Ciudad' }}</h5>
+                <div class="card-header" [ngClass]="esEditando ? 'bg-warning text-dark' : 'bg-success-subtle text-dark'">
+                    <h5 class="card-title mb-0">
+                        <i [class]="esEditando ? 'bi bi-pencil-square' : 'bi bi_plus-circle'"></i>
+                        {{ esEditando ? 'Modificar Ciudad' : 'Registrar Ciudad' }}
+                    </h5>
                 </div>
                 <div class="card-body">
-                    <form>
+                    <form (ngSubmit)="guardarCiudad()">
                         <div class="mb-3">
-                            <label class="form-label font-weight-bold">Nombre de la Ciudad</label>
-                            <input type="text" class="form-control" placeholder="Ej. Popayán" required>
+                            <label class="form-label fw-bold">Departamento</label>
+                            <select class="form-select" [(ngModel)]="ciudadForm.id_departamento" name="id_departamento" required>
+                                <option value="" disabled selected>Seleccione departamento...</option> 
+                                @for (dep of listaDepartamentos; track dep.id_departamento) {
+                                    <option [value]="dep.id_departamento">{{ dep.nombre }}</option>
+                                }                         
+                            </select>
                         </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Nombre de la ciudad</label>
+                            <input type="text" class="form-control" [(ngModel)]="ciudadForm.nombre" name="nombre" placeholder="Ej. Yumbo" required>
+                        </div>
+
                         <button type="submit"
                             [class]="esEditando ? 'btn btn-warning w-100 text-dark' : 'btn btn-success w-100'">
                             {{ esEditando ? 'Actualizar' : 'Guardar' }}
                         </button>
-                        <button *ngIf="esEditando" type="button" class="btn btn-secondary w-100 mt-2"
-                            (click)="cancelarEdicion()">
-                            Cancelar
-                        </button>
+                        @if (esEditando) {
+                            <button type="button" class="btn btn-secondary w-100 mt-2" (click)="cancelarEdicion()">
+                                Cancelar
+                            </button>
+                        }
+                        
                     </form>
                 </div>
             </div>
@@ -38,34 +54,40 @@
                     <h5 class="card-title mb-0"><i class="bi bi-list-ol"></i> Ciudades Registradas</h5>
                 </div>
                 <div class="card-body p-0">
-                    <table class="table table-striped table-over align-middle mb-0">
-                        <thead class="table-secondary">
-                            <tr>
-                                <th>ID_ciudad</th>
-                                <th>Nombre</th>
-                                <th>ID_departamento</th>
-                                <th class="text-center">Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @for (ciu of listaCiudades; track ciu.id_ciudad) {
-                            <tr>
-                                <td><strong>#{{ ciu.id_ciudad }}</strong></td>
-                                <td>{{ ciu.nombre }}</td>
-                                <td class="text-center">
-                                    <button class="btn btn-warning btn-sm me-2 text-dark"
-                                        (click)="seleccionarCiudad(ciu)"><i class="bi bi-pencil-square"></i></button>
-                                    <button class="btn btn-danger btn-sm" (click)="borrar(ciu.id_ciudad)"><i
-                                            class="bi bi-trash"></i></button>
-                                </td>
-                            </tr>
-                            } @empty {
-                            <tr>
-                                <td colspan="3" class="text-center py-3 text-muted">No hay ciudades agregadas.</td>
-                            </tr>
-                            }
-                        </tbody>
-                    </table>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-over align-middle mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Ciudad</th>
+                                    <th>Departamento</th>
+                                    <th class="text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (ciu of listaCiudades; track ciu.id_ciudad) {
+                                    <tr>
+                                        <td><strong>#{{ ciu.id_ciudad }}</strong></td>
+                                        <td>{{ ciu.nombre }}</td>
+                                        <td>{{ ciu.departamento }}</td>
+                                        <td class="text-center">
+                                            <button type="button" class="btn btn-warning btn-sm me-2 text-dark"
+                                            (click)="seleccionarCiudad(ciu)">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-danger btn-sm" (click)="borrar(ciu.id_ciudad)">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                } @empty {
+                                    <tr>
+                                        <td colspan="4" class="text-center py-3 text-muted">No hay ciudades agregadas.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>

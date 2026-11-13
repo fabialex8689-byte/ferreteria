@@ -10,8 +10,12 @@
         //metodos de clase
 
         public function consulta(){
-            $sql = "SELECT * FROM ciudad ORDER BY nombre";
-            $res = mysqli_query($this->conexion, $sql) or die('No encontro la tabla ciudad');
+            $sql = "SELECT c.*, d.nombre AS departamento
+                    FROM ciudad c
+                    LEFT JOIN departamento d ON c.id_departamento = d.id_departamento
+                    ORDER BY c.nombre ASC";
+
+            $res = mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
 
             $vec = [];
             while($row = mysqli_fetch_array($res)){
@@ -22,7 +26,7 @@
 
         public function consulta2($id_departamento){
             $sql = "SELECT * FROM ciudad WHERE id_departamento = $id_departamento ORDER BY nombre";
-            $res = mysqli_query($this->conexion, $sql) or die('No encontro la tabla ciudad');
+            $res = mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
 
             $vec = [];
             while($row = mysqli_fetch_array($res)){
@@ -33,7 +37,7 @@
 
         public function eliminar($id){
             $sql = "DELETE FROM ciudad WHERE id_ciudad = $id";
-            mysqli_query($this->conexion, $sql) or die('No elimino el registro');
+            mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
 
             $vec = [];
             $vec['resultado'] = "OK";
@@ -44,9 +48,9 @@
         }
 
         public function insertar($params){
-            $sql = "INSERT INTO ciudad(nombre, id_departamento) VALUES('params->nombre', 1, $params->departamento)";
+            $sql = "INSERT INTO ciudad(nombre, id_departamento) VALUES('$params->nombre', $params->id_departamento)";
             
-            mysqli_query($this->conexion, $sql) or die('No inserto el registro');
+            mysqli_query($this->conexion, $sql) or die(mysqli_error(this->conexion));
 
             $vec = [];
             $vec['resultado'] = "OK";
@@ -56,8 +60,8 @@
         }
 
         public function editar($id, $params){
-            $sql = "UPDATE ciudad SET nombre = '$params->nombre', id_departamento = $params->departamento WHERE id_ciudad = $id";
-            mysqli_query($this->conexion, $sql) or die('No edito el registro');
+            $sql = "UPDATE ciudad SET nombre = '$params->nombre', id_departamento = $params->id_departamento WHERE id_ciudad = $id";
+            mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conecion));
 
             $vec = [];
             $vec['resultado'] = "OK";
