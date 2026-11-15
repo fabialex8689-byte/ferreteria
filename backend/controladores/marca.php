@@ -17,19 +17,17 @@
         break;
         case 'eliminar':
             $id = $_GET['id'];
-            
             $vec = $marca->eliminar($id);
+        break;    
         case 'insertar':
             $json = file_get_contents('php://input');
             $params = json_decode($json);
-
             $vec = $marca->insertar($params);
         break;
         case 'editar':
             $json = file_get_contents('php://input');
             $id = $_GET['id'];
             $params = json_decode($json);
-
             $vec = $marca->editar($id, $params);  
         break;
     }

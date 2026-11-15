@@ -19,7 +19,7 @@ export class Ciudad {
     }
 
     editar(id: number, params: any) {
-        return this.http.post(`${this.url}?control=editar`, JSON.stringify(params));
+        return this.http.post(`${this.url}?control=editar&id=${id}`, JSON.stringify(params));
     }
 
     eliminar(id: number) {

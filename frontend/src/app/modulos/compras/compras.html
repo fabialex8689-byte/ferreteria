@@ -3,7 +3,7 @@
 <div class="container mt-4">
     <!-- TÍTULO DEL MÓDULO -->
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2><i class="bi bi-bag-check-fill text-primary"></i> Módulo de Compras (Abastecimiento)</h2>
+        <h2><i class="bi bi-box-seam-fill text-success"></i> Módulo de Compras (Abastecimiento)</h2>
     </div>
 
     <div class="row">
@@ -11,7 +11,7 @@
         <div class="col-md-4 mb-4">
             <div class="card shadow-sm">
                 <!-- El color del encabezado cambia dinámicamente según el modo -->
-                <div class="card-header text-white" [ngClass]="esEditando ? 'bg-warning text-dark' : 'bg-success'">
+                <div class="card-header" [ngClass]="esEditando ? 'bg-warning text-dark' : 'bg-success-subtle text-dark'">
                     <h5 class="card-title mb-0">
                         <i [class]="esEditando ? 'bi bi-pencil-square' : 'bi bi-plus-circle'"></i>
                         {{ esEditando ? 'Modificar Compra #' + compraForm.id_compra : 'Registrar Entrada' }}
@@ -67,11 +67,11 @@
                                 <span>Subtotal:</span>
                                 <span class="font-weight-bold text-dark">{{ compraForm.subtotal | currency: 'COP':'$':'1.0-0' }}</span>
                             </div>
-                            <div class="d-flex justify-contend-between mb-2 text-muted small">
+                            <div class="d-flex justify-content-between mb-2 text-muted small">
                                 <span>IVA (19%):</span>
                                 <span class="font-weight-bold text-dark">{{ compraForm.iva | currency: 'COP':'$':'1.0-0' }}</span>
                             </div>
-                            <div class="d-flex justify-contend-between mb-2 text-muted small">
+                            <div class="d-flex justify-content-between mb-2 text-muted small">
                                 <span>Total:</span>
                                 <span class="font-weight-bold text-success">{{ compraForm.total | currency: 'COP':'$':'1.0-0' }}</span>
                             </div>
@@ -81,17 +81,17 @@
 
                         <!-- Botónes Principal Adaptable -->
                         <div class="mt-3">
-                            <button type="submit"
+                            <button type="submit" [disabled]="guardando"
                             [class]="esEditando ? 'btn btn-warning w-100 text-dark' : 'btn btn-success w-100'">
                                 <i [class]="esEditando ? 'bi bi-arrow-clockwise' : 'bi bi-save'"></i>
                                 {{ esEditando ? 'Actualizar registro': 'Guardar compra' }}
                             </button>
 
-                        <!-- Botón de cancelar SOLO aparece si esEditando es verdadero -->
-                            <button *ngIf="esEditando" type="button" class="btn btn-secondary w-100 mt-2"
-                            (click)="cancelarEdicion()">
-                                Cancelar Edición
-                            </button>
+                            @if (esEditando) {
+                                <button type="button" class="btn btn-secondary w-100 mt-2" (click)="cancelarEdicion()">
+                                    Cancelar Edicion
+                                </button>
+                            }
                         </div>    
                     </form>
                 </div>
@@ -132,7 +132,7 @@
                                         <td><span class="badge bg-primary">{{ compra.cantidad }} unds</span></td>
                                     
                                         <td class="font-weight-bold">{{ compra.subtotal | currency: 'COP': '$': '1.0-0' }}</td>
-                                        <td class="font-weight-bold text success">{{ compra.iva | currency: 'COP': 'S': '1.0-0' }}</td>
+                                        <td class="font-weight-bold text success">{{ compra.iva | currency: 'COP': '$': '1.0-0' }}</td>
                                         <td class="font-weight-bold">{{ compra.total | currency: 'COP': '$': '1.0-0' }}</td>
 
                                         <td><small>{{ compra.fecha_registro }}</small></td>

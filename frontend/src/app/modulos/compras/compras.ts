@@ -91,7 +91,7 @@ export class Compras implements OnInit {
     const hora = String(f.getHours()).padStart(2, '0');
     const min = String(f.getMinutes()).padStart(2, '0');
     const seg = String(f.getSeconds()).padStart(2, '0');
-    return `${anio}-${mes}-${dia}-${hora}:${min}:${seg}`;
+    return `${anio}-${mes}-${dia} ${hora}:${min}:${seg}`;
     
   }
 
@@ -112,29 +112,44 @@ export class Compras implements OnInit {
     this.compraForm.total = this.compraForm.subtotal + this.compraForm.iva;
   }
 
+  guardando: boolean = false;
+
   guardarCompra(): void {
+    if (this.guardando) return;
+
     if (!this.compraForm.id_producto || !this.compraForm.id_proveedor || this.compraForm.cantidad <= 0) {
       alert('Por favor seleccione producto, proveedor y una cantidad válida.');
       return;
     }
 
+    this.guardando = true;
     this.compraForm.fecha_registro = this.obtenerFechaLocal();
     
     if (this.esEditando) {
-      this.scompras.editar(this.compraForm.id_compra, this.compraForm).subscribe((res: any) => {
-        if (res.resultado === 'OK') {
-          alert(res.mensaje);
-          this.cancelarEdicion();
-          this.listarCompras();
-        }
+      this.scompras.editar(this.compraForm.id_compra, this.compraForm).subscribe({
+        next: (res: any) => {
+          this.guardando = false;
+   
+          if (res.resultado === 'OK') {
+            alert(res.mensaje);
+            this.cancelarEdicion();
+            this.listarCompras();
+          }
+        },
+        error: () => { this.guardando = false; }
       });
     } else {
-      this.scompras.insertar(this.compraForm).subscribe((res: any) => {
-        if (res.resultado === 'OK') {
-          alert(res.mensaje);
-          this.cancelarEdicion();
-          this.listarCompras();
-        }
+      this.scompras.insertar(this.compraForm).subscribe({
+        next: (res: any) => {
+          this.guardando = false;
+          if (res.resultado === 'OK') {
+            alert(res.mensaje);
+            this.cancelarEdicion();
+            this.listarCompras();
+            this.cargarProductos();
+          }
+        },
+        error: () => { this.guardando = false; }
       });
     }
   }

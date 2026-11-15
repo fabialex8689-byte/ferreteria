@@ -10,8 +10,8 @@
         //metodos de clase
 
         public function consulta(){
-            $sql = "SELECT * FROM marca ORDER BY nombre";
-            $res = mysqli_query($this->conexion, $sql) or die('No encontro la tabla marca');
+            $sql = "SELECT * FROM marca ORDER BY nombre ASC";
+            $res = mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
 
             $vec = [];
             while($row = mysqli_fetch_array($res)){
@@ -22,7 +22,7 @@
 
         public function eliminar($id){
             $sql = "DELETE FROM marca WHERE id_marca = $id";
-            mysqli_query($this->conexion, $sql) or die('No elimino el registro');
+            mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
 
             $vec = [];
             $vec['resultado'] = "OK";
@@ -33,8 +33,8 @@
         }
 
         public function insertar($params){
-            $sql = "INSERT INTO marca(nombre) VALUES('params->nombre')";
-            mysqli_query($this->conexion, $sql) or die('No inserto el registro');
+            $sql = "INSERT INTO marca(nombre) VALUES('$params->nombre')";
+            mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
 
             $vec = [];
             $vec['resultado'] = "OK";
@@ -45,11 +45,11 @@
 
         public function editar($id, $params){
             $sql = "UPDATE marca SET nombre = '$params->nombre' WHERE id_marca = $id";
-            mysqli_query($this->conexion, $sql) or die('No edito el registro');
+            mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
 
             $vec = [];
             $vec['resultado'] = "OK";
-            $vec["mensaje"] = "Se edito el registro";
+            $vec['mensaje'] = "Se edito el registro";
 
             return $vec;
         }

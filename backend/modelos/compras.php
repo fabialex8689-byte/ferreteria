@@ -26,14 +26,22 @@
         }
         
         public function insertar($params){
+            $cantidad = (int)$params->cantidad;
+            $id_producto = (int)$params->id_producto;
+            $id_proveedor = (int)$params->id_proveedor;
+            $id_usuario = (int)$params->id_usuario;
+
             $sql = "INSERT INTO compras(detalle_compra, cantidad, subtotal, iva, total, fecha_registro, id_producto, id_proveedor, id_usuario) 
                     VALUES('$params->detalle_compra', $params->cantidad, $params->subtotal, $params->iva, $params->total, '$params->fecha_registro', $params->id_producto, $params->id_proveedor, $params->id_usuario)";
 
             mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
 
+            $sql_stock = "UPDATE inventario SET stock = COALESCE(stock, 0) + $cantidad WHERE id_producto = $id_producto";
+            mysqli_query($this->conexion, $sql_stock) or die(mysqli_error($this->conexion));
+
             $vec = [];
             $vec['resultado'] = "OK";
-            $vec['mensaje'] = "Se inserto el registro";
+            $vec['mensaje'] = "Compra registrada y stock actualizado";
 
             return $vec;
         }
