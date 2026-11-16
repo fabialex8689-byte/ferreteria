@@ -11,9 +11,9 @@
 
         public function consulta(){
             $sql = "SELECT cl.*, c.nombre AS ciudad FROM clientes cl
-                    INNER JOIN ciudad c ON cl.id_ciudad = c.id_ciudad";
+                    INNER JOIN ciudad c ON cl.id_ciudad = c.id_ciudad ORDER BY cl.nombre ASC";
 
-            $res = mysqli_query($this->conexion, $sql) or die('No encontro la tabla clientes');
+            $res = mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
 
             $vec = [];
             while($row = mysqli_fetch_array($res)){
@@ -24,9 +24,9 @@
         
         public function insertar($params){
             $sql = "INSERT INTO clientes(nombre, telefono, correo, direccion, id_ciudad) 
-                    VALUES('$params->nombre', $params->telefono, '$params->correo', '$params->direccion', $params->id_ciudad);
+                    VALUES('$params->nombre', '$params->telefono', '$params->correo', '$params->direccion', $params->id_ciudad)";
 
-            mysqli_query($this->conexion, $sql) or die('No inserto el registro')";
+            mysqli_query($this->conexion, $sql) or die(mysql_error($this->conexion));
 
             $vec = [];
             $vec['resultado'] = "OK";
@@ -36,13 +36,24 @@
         }
 
         public function editar($id, $params){        
-            $sql = "UPDATE clientes SET nombre = '$params->nombre', telefono = $params->telefono, correo = '$params->correo', direccion = '$params->direccion',  id_ciudad = $params->id_ciudad WHERE id_cliente = $id";
+            $sql = "UPDATE clientes SET nombre = '$params->nombre', telefono = '$params->telefono', correo = '$params->correo', direccion = '$params->direccion',  id_ciudad = $params->id_ciudad WHERE id_cliente = $id";
 
-            mysqli_query($this->conexion, $sql) or die('No edito el registro');
+            mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
 
             $vec = [];
             $vec['resultado'] = "OK";
-            $vec["mensaje"] = "Se edito el registro";
+            $vec["mensaje"] = "Se editó el registro";
+
+            return $vec;
+        }
+
+        public function eliminar($id){
+            $sql = "DELETE FROM clientes WHERE id_cliente = $id";
+            mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
+
+            $vec = [];
+            $vec['resultado'] = "OK";
+            $vec["mensaje"] = "Se eliminó el registro";
 
             return $vec;
         }
