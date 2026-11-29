@@ -18,15 +18,17 @@
         case 'insertar':
             $json = file_get_contents('php://input');
             $params = json_decode($json);
-
             $vec = $ventas->insertar($params);
         break;
         case 'editar':
             $json = file_get_contents('php://input');
             $id = $_GET['id'];
             $params = json_decode($json);
-
             $vec = $ventas->editar($id, $params);  
+        break;
+        case 'eliminar':
+            $id = $_GET['id'];
+            $vec = $ventas->eliminar($id); 
         break;
     }
 

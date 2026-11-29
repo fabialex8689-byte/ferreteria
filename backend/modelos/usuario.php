@@ -10,9 +10,8 @@
         //metodos de clase
 
         public function consulta(){
-            $sql = "";
-
-            $res = mysqli_query($this->conexion, $sql) or die('No encontro la tabla usuarios');
+            $sql = "SELECT id_usuario, nombre FROM usuario ORDER BY nombre ASC";
+            $res = mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
 
             $vec = [];
             while($row = mysqli_fetch_array($res)){

@@ -23,8 +23,10 @@
         }
         
         public function insertar($params){
-            $sql = "INSERT INTO clientes(nombre, telefono, correo, direccion, id_ciudad) 
-                    VALUES('$params->nombre', '$params->telefono', '$params->correo', '$params->direccion', $params->id_ciudad)";
+            $cedula = !empty(trim($params->cedula)) ? "'" . trim($params->cedula) . "'" : "NULL";
+
+            $sql = "INSERT INTO clientes(cedula, nombre, telefono, correo, direccion, id_ciudad) 
+                    VALUES($cedula, '$params->nombre', '$params->telefono', '$params->correo', '$params->direccion', $params->id_ciudad)";
 
             mysqli_query($this->conexion, $sql) or die(mysql_error($this->conexion));
 
@@ -35,8 +37,10 @@
             return $vec;
         }
 
-        public function editar($id, $params){        
-            $sql = "UPDATE clientes SET nombre = '$params->nombre', telefono = '$params->telefono', correo = '$params->correo', direccion = '$params->direccion',  id_ciudad = $params->id_ciudad WHERE id_cliente = $id";
+        public function editar($id, $params){
+            $cedula = !empty(trim($params->cedula)) ? "'" . trim($params->cedula) . "'" : "NULL"; 
+
+            $sql = "UPDATE clientes SET cedula = $cedula, nombre = '$params->nombre', telefono = '$params->telefono', correo = '$params->correo', direccion = '$params->direccion',  id_ciudad = $params->id_ciudad WHERE id_cliente = $id";
 
             mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
 

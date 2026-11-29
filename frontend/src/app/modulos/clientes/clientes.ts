@@ -19,6 +19,7 @@ export class Clientes implements OnInit {
   // Modelo alineado a los atributos comunes de un cliente
   clienteForm: any = {
     id_cliente: null,
+    cedula: '',
     nombre: '',
     telefono: '',
     correo: '',
@@ -78,6 +79,7 @@ export class Clientes implements OnInit {
     this.esEditando = true;
     this.clienteForm = {
       id_cliente: cli.id_cliente,
+      cedula: cli.cedula || '',
       nombre: cli.nombre,
       telefono: cli.telefono,
       correo: cli.correo,
@@ -99,6 +101,6 @@ export class Clientes implements OnInit {
 
   cancelarEdicion(): void {
     this.esEditando = false;
-    this.clienteForm = { id_cliente: null, nombre: '', telefono: '', correo: '', direccion: '', id_ciudad: '' };
+    this.clienteForm = { id_cliente: null, cedula: '', nombre: '', telefono: '', correo: '', direccion: '', id_ciudad: '' };
   }
 }

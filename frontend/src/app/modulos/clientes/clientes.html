@@ -18,6 +18,11 @@
                 </div>
                 <div class="card-body">
                     <form (ngSubmit)="guardarCliente()">
+                            <!-- cedula -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Cédula / NIT</label>
+                            <input type="text" class="form-control" [(ngModel)]="clienteForm.       cedula" name="cedula" placeholder="Ej. 1058962426 (Opcional)">
+                        </div>
                         <!-- Nombre Completo -->
                         <div class="mb-3">
                             <label class="form-label fw-bold">Nombre Completo</label>
@@ -84,6 +89,7 @@
                             <thead class="table-dark">
                                 <tr>
                                     <th>#</th>
+                                    <th>Cédula / NIT</th>
                                     <th>Nombre</th>
                                     <th>Teléfono</th>
                                     <th>Correo</th>
@@ -96,6 +102,7 @@
                                 @for (cli of listaClientes; track cli.id_cliente) {
                                     <tr>
                                         <td><strong>#{{ cli.id_cliente }}</strong></td>
+                                        <td>{{ cli.cedula }}</td>
                                         <td>{{ cli.nombre }}</td>
                                         <td>{{ cli.telefono }}</td>
                                         <td><small>{{ cli.correo || 'N/A' }}</small></td>
