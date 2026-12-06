@@ -142,14 +142,16 @@
                                         <td><small>{{ vta.fecha }}</small></td>
                                         <td class="text-center">
                                         <!-- Línea 122: Botón Editar -->
-                                            <button type="button" class="btn btn-warning btn-sm me-2 text-dark"
-                                            (click)="seleccionarVenta(vta)" title="editar">
+                                            <div class="d-flex justify-content-center gap-2">
+                                                <button type="button" class="btn btn-warning btn-sm me-2 text-dark"
+                                                (click)="seleccionarVenta(vta)" title="editar">
                                                 <i class="bi bi-pencil-square"></i>
-                                            </button>
+                                                </button>
                                         <!-- Línea 125: Botón Eliminar -->
-                                            <button type="button" class=" btn-danger btn-sm" (click)="borrar(vta.id_venta)" title="Eliminar">
+                                                <button type="button" class=" btn btn-danger btn-sm" (click)="borrar(vta.id_venta)" title="Eliminar">
                                                 <i class="bi bi-trash"></i>
-                                            </button>
+                                                </button>
+                                            </div>    
                                         </td>
                                     </tr>
                                 } @empty {

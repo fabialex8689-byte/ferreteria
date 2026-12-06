@@ -61,7 +61,7 @@
 
         public function editar($id, $params){
             $sql = "UPDATE ciudad SET nombre = '$params->nombre', id_departamento = $params->id_departamento WHERE id_ciudad = $id";
-            mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conecion));
+            mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
 
             $vec = [];
             $vec['resultado'] = "OK";

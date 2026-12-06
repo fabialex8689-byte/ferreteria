@@ -138,13 +138,15 @@
                                         <td><small>{{ compra.fecha_registro }}</small></td>
                                         <!-- SECCIÓN DE ACCIONES CORREGIDA SIN CIERRES DUPLICADOS -->
                                         <td class="text-center">
-                                            <button type="button" class="btn btn-warning btn-sm me-2 text-dark" (click)="seleccionarCompra(compra)">
+                                            <div class="d-flex justify-content-center gap-2">
+                                                <button type="button" class="btn btn-warning btn-sm me-2 text-dark" (click)="seleccionarCompra(compra)">
                                                 <i class="bi bi-pencil-square"></i>
-                                            </button>
+                                                </button>
                                         
-                                            <button type="button" class="btn btn-danger btn-sm" (click)="eliminarCompra(compra.id_compra)">
+                                                <button type="button" class="btn btn-danger btn-sm" (click)="eliminarCompra(compra.id_compra)">
                                                 <i class="bi bi-trash"></i>
-                                            </button>
+                                                </button>
+                                            </div>    
                                         </td>
                                     </tr>
                                 } @empty {

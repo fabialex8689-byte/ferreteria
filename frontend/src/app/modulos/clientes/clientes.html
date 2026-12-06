@@ -110,15 +110,17 @@
                                         <td>{{ cli.ciudad }}</td>
                                         <td class="text-center">
                                         <!-- Botón Editar -->
-                                            <button type="button" class="btn btn-warning btn-sm me-2 text-dark"
-                                            (click)="seleccionarCliente(cli)" title="Editar">
+                                            <div class="d-flex justify-content-center gap-2">
+                                                <button type="button" class="btn btn-warning btn-sm me-2 text-dark"
+                                                (click)="seleccionarCliente(cli)" title="Editar">
                                                 <i class="bi bi-pencil-square"></i>
-                                            </button>
+                                                </button>
                                         <!-- Botón Eliminar -->
-                                            <button type="button" class="btn btn-danger btn-sm" (click)="borrar(cli.id_cliente)"
-                                            title="Eliminar">
+                                                <button type="button" class="btn btn-danger btn-sm" (click)="borrar(cli.id_cliente)"
+                                                title="Eliminar">
                                                 <i class="bi bi-trash"></i>
-                                            </button>
+                                                </button>
+                                            </div>    
                                         </td>
                                     </tr>
                                 } @empty {

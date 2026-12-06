@@ -59,13 +59,15 @@
                                         <td><strong>#{{ mar.id_marca }}</strong></td>
                                         <td>{{ mar.nombre }}</td>
                                         <td class="text-center">
-                                            <button type="button" class="btn btn-warning btn-sm me-2 text-dark"
-                                            (click)="seleccionarMarca(mar)">
+                                            <div class="d-flex justify-content-center gap-2">
+                                                <button type="button" class="btn btn-warning btn-sm me-2 text-dark"
+                                                (click)="seleccionarMarca(mar)">
                                                 <i class="bi bi-pencil-square"></i>
-                                            </button>
-                                            <button type="button" class="btn btn-danger btn-sm" (click)="borrar(mar.id_marca)">
+                                                </button>
+                                                <button type="button" class="btn btn-danger btn-sm" (click)="borrar(mar.id_marca)">
                                                 <i class="bi bi-trash"></i>
-                                            </button>
+                                                </button>
+                                            </div>    
                                         </td>
                                     </tr>
                                 } @empty {
