@@ -12,9 +12,15 @@
     $vec = [];
 
     switch($control){
-        case 'consulta':
-            $vec = $informes->consulta();
+        case 'ventas':
+            $vec = $informes->consultaVentas();
         break;
+        case 'compras':
+            $vec = $informes->consultaCompras();
+        break;
+        case 'mas_vendidos':
+            $vec = $informes->productosMasVendidos();
+        break;    
     }
 
     echo json_encode($vec);

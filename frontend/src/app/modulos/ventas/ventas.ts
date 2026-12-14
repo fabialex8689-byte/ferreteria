@@ -5,7 +5,6 @@ import { Ventas as VentasService } from '../../servicios/ventas';
 import { Inventario as InventarioService } from '../../servicios/inventario';
 import { Clientes as ClientesService } from '../../servicios/clientes';
 import { Usuario as UsuarioService } from '../../servicios/usuario';
-import { Ciudad as CiudadService } from '../../servicios/ciudad';
 
 @Component({
   selector: 'app-ventas',
@@ -15,211 +14,237 @@ import { Ciudad as CiudadService } from '../../servicios/ciudad';
   styleUrl: './ventas.css'
 })
 export class Ventas implements OnInit {
-  // Soluciona los errores de variables inexistentes en la tabla de ventas
+  // Listas principales
   listaVentas: any[] = [];
   listaProductos: any[] = [];
   listaClientes: any[] = [];
   listaUsuarios: any[] = [];
-  listaCiudades: any[] = [];
+  totalCajaHoy: number = 0;
+  busquedaCliente: string = '';
+  clientesFiltrados: any[] = [];
 
+
+  //buscador y carrito
+  busquedaProducto: string = '';
+  productosFiltrados: any[] = [];
+  carrito: any[] = [];
+  totalesCarrito = { subtotal: 0, iva: 0, total: 0 };
+  
+  //Estados y buscador
   esEditando: boolean = false;
   guardando: boolean = false;
-  mostrarModalCliente: boolean = false;
-
-  ventaForm: any = {
-    id_venta: null,
-    id_producto: '',
-    id_cliente: '',
-    id_usuario: '',
-    cantidad: 1,
-    precio: 0,
-    subtotal: 0,
-    iva: 0,
-    total: 0,
-    fecha: ''
-  };
-
-  nuevoCliente: any = {
-    cedula: '',
-    nombre: '',
-    telefono: '',
-    correo: '',
-    direccion: '',
-    id_ciudad: ''
-  };
-
+  ventaForm: any = this.resetVentaForm();
+ 
   constructor(
     private sventas: VentasService,
     private sinventario: InventarioService,
     private sclientes: ClientesService,
     private susuario: UsuarioService,
-    private sciudad: CiudadService
+
   ) {}
 
   ngOnInit(): void {
     // Aquí se carga inicial de datos
-    this.listarVentas();
-    this.cargarProductos();
-    this.cargarClientes();
-    this.cargarUsuarios();
-    this.cargarCiudades();
+    this.cargarDatosIniciales();
   }
 
-  listarVentas(): void {
+  cargarDatosIniciales(): void {
     this.sventas.consulta().subscribe((res: any) => {
       this.listaVentas = res;
+      this.calcularTotalHoy();
     });
-  }
-
-  cargarProductos(): void {
-    this.sinventario.consulta().subscribe((res: any) => {
-      this.listaProductos = res;
-    });
-  }
-
-  cargarClientes(): void {
-    this.sclientes.consulta().subscribe((res: any) => {
-      this.listaClientes = res;
-    });
-  }
-
-  cargarUsuarios(): void {
-    this.susuario.consulta().subscribe((res: any) => {
-      this.listaUsuarios = res;
-    });
-  }
-
-  cargarCiudades(): void {
-    this.sciudad.consulta().subscribe((res: any) => {
-      this.listaCiudades = res;
-    });
-  }
-
-  obtenerFechaLocal(): string {
-    const f = new Date();
-    const anio = f.getFullYear();
-    const mes = String(f.getMonth() + 1).padStart(2, '0');
-    const dia = String(f.getDate()).padStart(2, '0');
-    const hora = String(f.getHours()).padStart(2, '0');
-    const min = String(f.getMinutes()).padStart(2, '0');
-    const seg = String(f.getSeconds()).padStart(2, '0');
-    return `${anio}-${mes}-${dia} ${hora}:${min}:${seg}`;
-  }
-
-  alSeleccionarProducto(): void {
-    const prod = this.listaProductos.find(p => p.id_producto == this.ventaForm.id_producto);
-    if (prod) {
-      this.ventaForm.precio = Number(prod.precio_venta);
-      this.calcularVentas();
-    }
-  }
+    
+    this.sinventario.consulta().subscribe((res: any) => this.listaProductos = res);
+    this.sclientes.consulta().subscribe((res: any) => this.listaClientes = res);
+    this.susuario.consulta().subscribe((res: any) => this.listaUsuarios = res);
   
-  calcularVentas() {
-    const cantidad = Number(this.ventaForm.cantidad) || 0;
-    const precioUnitario = Number(this.ventaForm.precio) || 0;
+  }
 
-    this.ventaForm.subtotal = cantidad * precioUnitario;
+  calcularTotalHoy(): void {
+    const hoy = this.obtenerFechaLocal().split(' ')[0];
+    this.totalCajaHoy = this.listaVentas
+      .filter(v => v.fecha && v.fecha.startsWith(hoy))
+      .reduce((acc, v) => acc + Number(v.total), 0);
+  }
+  // Buscador sencillo//
+  filtrarClientes(): void {
+    const texto = this.busquedaCliente.trim().toLowerCase();
+
+    if (texto === '') {
+      this.clientesFiltrados = [... this.listaClientes];
+      this.ventaForm.id_cliente = '';
+      return;
+    }
+
+    this.clientesFiltrados = this.listaClientes.filter(c =>
+      (c.cedula && String(c.cedula).toLowerCase().includes(texto)) ||
+      c.nombre.toLowerCase().includes(texto)
+    );
+  }
+
+  seleccionarCliente(cli: any): void {
+    this.ventaForm.id_cliente = cli.id_cliente;
+    this.busquedaCliente = cli.cedula ? `${cli.cedula} - ${cli.nombre}` : cli.nombre;
+    this.clientesFiltrados = [];
+  }
+
+  limpiarCliente(): void {
+    this.busquedaCliente = '';
+    this.ventaForm.id_cliente = '';
+    this.clientesFiltrados = [];
+  }
+
+  filtrarProductos(): void {
+    const texto = this.busquedaProducto.trim().toLowerCase();
+
+    if (texto === '') {
+      this.productosFiltrados = [];
+      return;
+    }
+
+    this.productosFiltrados = this.listaProductos.filter(p =>
+      p.id_producto == texto || p.nombre.toLowerCase().includes(texto)
+    );
+  }
+
+  seleccionarProducto(prod: any): void {
+    this.ventaForm.id_producto = prod.id_producto;
+    this.ventaForm.precio = Number(prod.precio_venta);
+    this.busquedaProducto = `#${prod.id_producto} - ${prod.nombre}`;
+    this.productosFiltrados = [];
+    this.calcularVentas();
+       
+  }
+
+  calcularVentas(): void {
+    const cant = Number(this.ventaForm.cantidad) || 0;
+    const precio = Number(this.ventaForm.precio) || 0;
+    this.ventaForm.subtotal = cant * precio;
     this.ventaForm.iva = this.ventaForm.subtotal * 0.19;
     this.ventaForm.total = this.ventaForm.subtotal + this.ventaForm.iva;
   }
 
-  guardarVenta(): void {
+  calcularTotalesCarrito(): void {
+    this.totalesCarrito.subtotal = this.carrito.reduce((acc, item) => acc + item.subtotal, 0);
+    this.totalesCarrito.iva = this.carrito.reduce((acc, item) => acc + item.iva, 0);
+    this.totalesCarrito.total = this.carrito.reduce((acc, item) => acc + item.total, 0);
+  }
+
+  agregarAlCarrito(): void {
+    if(!this.ventaForm.id_producto || !this.ventaForm.id_cliente || !this.ventaForm.id_usuario || this.ventaForm.cantidad <= 0) {
+      alert('Seleccione cliente, vendedor, un producto valido y cantidad mayor a 0.');
+      return;
+    }
+    
+    const prod = this.listaProductos.find(p => p.id_producto == this.ventaForm.id_producto);
+    const existente = this.carrito.find(item => item.id_producto == this.ventaForm.id_producto);
+
+    if (existente) {
+      existente.cantidad += Number(this.ventaForm.cantidad);
+      existente.subtotal = existente.cantidad * existente.precio;
+      existente.iva = existente.subtotal * 0.19;
+      existente.total = existente.subotal + existente.iva;
+    } else {
+      this.carrito.push({
+        id_producto: this.ventaForm.id_producto,
+        nombre_producto: prod ? prod.nombre : 'Producto',
+        cantidad: Number(this.ventaForm.cantidad),
+        precio: Number(this.ventaForm.precio),
+        subtotal: this.ventaForm.subtotal,
+        iva: this.ventaForm.iva,
+        total: this.ventaForm.total
+      });
+    }  
+    
+    this.calcularTotalesCarrito();
+    this.limpiarCamposProducto();
+  }
+
+  eliminarDelCarrito(index: number): void {
+    this.carrito.splice(index, 1);
+    this.calcularTotalesCarrito();
+  }
+
+  cambiarCantidadCarrito(index: number, delta: number): void {
+    const item = this.carrito[index];
+    const nuevaCant = item.cantidad + delta;
+
+    if (nuevaCant <= 0) {
+      this.eliminarDelCarrito(index);
+      return;
+    }
+
+    item.cantidad = nuevaCant;
+    item.subtotal = item.cantidad * item.precio;
+    item.iva = item.subtotal * 0.19;
+    item.total = item.subtotal + item.iva;
+    this.calcularTotalesCarrito();
+  }
+  
+  // guardar, procesar venta...
+  procesarVenta(): void {
     if (this.guardando) return;
 
-    if (!this.ventaForm.id_producto || !this.ventaForm.id_cliente || !this.ventaForm.id_usuario || this.ventaForm.cantidad <= 0) {
-      alert('Por favor selecione el producto, cliente, vendedor y una cantidad valida.');
-      return;
-    }
-    this.guardando = true;
-    this.ventaForm.fecha = this.obtenerFechaLocal();
-
     if (this.esEditando) {
+      this.guardando = true;
       this.sventas.editar(this.ventaForm.id_venta, this.ventaForm).subscribe({
-        next: (res: any) => {
-          this.guardando = false;
-          if (res.resultado === 'OK') {
-            alert(res.mensaje);
-            this.cancelarEdicion();
-            this.listarVentas();
-          } else {
-            alert(res.mensaje);
-          }
-        },
-        error: () => { this.guardando = false; }
+        next: (res: any) => this.finalizarOperacion(res),
+        error: () => this.guardando = false
       });
-    } else {
-      this.sventas.insertar(this.ventaForm).subscribe({
-        next: (res: any) => {
-          this.guardando = false;
-          if (res.resultado === 'OK') {
-            alert(res.mensaje);
-            this.cancelarEdicion();
-            this.listarVentas();
-            this.cargarProductos();
-          } else {
-            alert(res.mensaje);
-          }
-        },
-        error: () => { this.guardando = false; }
-      });
-    }
-  }
-
-  guardarNuevoCliente(): void {
-    if (!this.nuevoCliente.nombre.trim() || !this.nuevoCliente.id_ciudad) {
-      alert('Por favor ingrese al menos el nombre del cliente y la ciudad');
       return;
     }
-    this.sclientes.insertar(this.nuevoCliente).subscribe((res: any) => {
-      if (res.resultado === 'OK') {
-        alert('Cliente registrado correctamente,');
-        this.mostrarModalCliente = false;
+    
+    if (this.carrito.length === 0) {
+      alert('Agregue el menos un producto al carrito antes de procesar la venta.');
+      return;
+    }
 
-        this.sclientes.consulta().subscribe((lista: any) => {
-          this.listaClientes = lista;
-          const creado = lista.find((c: any) => c.nombre === this.nuevoCliente.nombre);
-          if (creado) {
-            this.ventaForm.id_cliente = creado.id_cliente;
-          }
-          this.nuevoCliente = {
-            cedula: '',
-            nombre: '',
-            telefono: '',
-            correo: '',
-            direccion: '',
-            id_ciudad: ''
-          };
-        });
-      }
+    this.guardando = true;
+    const payload = {
+      id_cliente: this.ventaForm.id_cliente,
+      id_usuario: this.ventaForm.id_usuario,
+      fecha: this.obtenerFechaLocal(),
+      productos: this.carrito
+    };
+    
+    this.sventas.insertar(payload).subscribe({
+      next: (res: any) => this.finalizarOperacion(res),
+      error: () => this.guardando = false
     });
   }
+  
+  private finalizarOperacion(res: any): void {
+    this.guardando = false;
+    alert(res.mensaje);
+    if (res.resultado === 'OK') {
+      this.cancelarEdicion();
+      this.cargarDatosIniciales();
+    }
+  }  
 
-  // Soluciona: Property 'seleccionarVenta' does not exist
+// edicion, eliminar y limpieza ---
   seleccionarVenta(vta: any): void {
     this.esEditando = true;
+    this.carrito = [];
+    this.productosFiltrados = [];
+    this.clientesFiltrados = [];
+    const cli = this.listaClientes.find(c => c.id_cliente == vta.id_cliente);
+    this.busquedaCliente = cli ? (cli.cedula ? `${cli.cedula} - ${cli.nombre}` : cli.nombre) : vta.clientes;
+    this.busquedaProducto = `#${vta.id_producto} - ${vta.id_producto}`;
     this.ventaForm = {
-      id_venta: vta.id_venta,
-      id_producto: vta.id_producto,
-      id_cliente: vta.id_cliente,
-      id_usuario: vta.id_usuario,
+      ...vta,
       cantidad: Number(vta.cantidad),
       precio: Number(vta.precio),
-      subtotal: Number(vta.subtotal),
-      iva: Number(vta.iva),
-      total: Number(vta.total),
-      fecha: Number(vta.fecha)
     };
     this.calcularVentas();
-  }
+  }  
 
-  // Soluciona: Property 'borrar' does not exist
   borrar(id: number): void {
     if (confirm('¿Deseas eliminar este registro de venta?')) {
       this.sventas.eliminar(id).subscribe((res: any) => {
         if (res.resultado === 'OK') {
           alert(res.mensaje);
-          this.listarVentas();
-          this.cargarProductos();
+          this.cargarDatosIniciales();
         }
       });
     }
@@ -227,7 +252,44 @@ export class Ventas implements OnInit {
 
   cancelarEdicion(): void {
     this.esEditando = false;
-    this.ventaForm = { id_venta: null, id_producto: '', id_cliente: '', id_usuario: '', cantidad: 1, precio: 0, subtotal: 0, iva: 0, total: 0, fecha: '' };
+    this.carrito = [];
+    this.totalesCarrito = { subtotal: 0, iva: 0, total: 0 };
+    this.limpiarCliente();
+    this.limpiarCamposProducto();
+    this.ventaForm = this.resetVentaForm();
   }
+
+  limpiarCamposProducto(): void {
+    this.busquedaProducto = '';
+    this.productosFiltrados = [];
+    this.ventaForm.id_producto = '';
+    this.ventaForm.cantidad = 1;
+    this.ventaForm.precio = 0;
+    this.ventaForm.subtotal = 0;
+    this.ventaForm.iva = 0;
+    this.ventaForm.total = 0;
+  }
+
+  private resetVentaForm() {
+    return {
+      id_venta: null,
+      id_producto: '',
+      id_cliente: '',
+      id_usuario: '',
+      cantidad: 1,
+      precio: 0,
+      subtotal: 0,
+      iva: 0,
+      total: 0,
+      fecha: ''
+    };
+  }
+
+  private obtenerFechaLocal(): string {
+    const f = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${f.getFullYear()}-${pad(f.getMonth() + 1)}-${pad(f.getDate())} ${pad(f.getHours())}:${pad(f.getMinutes())}:${pad(f.getSeconds())}`;
+  }  
 }
+  
 

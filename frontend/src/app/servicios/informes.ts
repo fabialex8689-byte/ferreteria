@@ -11,20 +11,16 @@ export class Informes {
 
     constructor(private http: HttpClient) { };
     
-    consulta() {
-        return this.http.get(`${this.url}?control=consulta`);
+    consultaVentas() {
+        return this.http.get(`${this.url}?control=ventas`);
     }
 
-    insertar(params: any) {
-        return this.http.post(`${this.url}?control=insertar`, JSON.stringify(params));
+    consultaCompras() {
+        return this.http.get(`${this.url}?control=compras`);
     }
 
-    editar(id: number, params: any) {
-        return this.http.post(`${this.url}?control=editar`, JSON.stringify(params));
-    }
-
-    eliminar(id: number) {
-        return this.http.get(`${this.url}?control=eliminar&id=${id}`);
+    consultaMasVendidos() {
+        return this.http.get(`${this.url}?control=mas_vendidos`);
     }
 
 }

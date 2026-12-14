@@ -1,1 +1,61 @@
-/* You can add global styles to this file, and also import other style files */
+@media print {
+
+    /* 1. Configurar hoja horizontal y márgenes compactos */
+    @page {
+        size: landscape;
+        margin: 10mm;
+    }
+
+    /* 2. Ocultar menú lateral, barras de navegación y botones al imprimir */
+    nav,
+    aside,
+    .sidebar,
+    .no-print,
+    button,
+    .nav-tabs {
+        display: none !important;
+    }
+
+    /* 3. Expandir el contenido principal al 100% del ancho de la hoja */
+    body,
+    .container,
+    .container-fluid,
+    main,
+    .col-md-9,
+    .col-md-10 {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* 4. Evitar que .table-responsive corte las columnas de la derecha */
+    .table-responsive {
+        overflow: visible !important;
+    }
+
+    /* 5. Compactar texto y celdas de la tabla para que quepan todas las columnas */
+    table {
+        width: 100% !important;
+        font-size: 11px !important;
+        border-collapse: collapse !important;
+    }
+
+    th,
+    td {
+        padding: 4px 6px !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+    }
+
+    /* 6. Acomodar las 3 tarjetas de resumen en una sola fila horizontal */
+    .row {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+    }
+
+    .col-md-4 {
+        width: 33.33% !important;
+        flex: 0 0 33.33% !important;
+    }
+}
