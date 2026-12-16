@@ -10,7 +10,7 @@
         //metodos de clase
 
         public function consulta(){
-            $sql = "SELECT id_usuario, nombre FROM usuario ORDER BY nombre ASC";
+            $sql = "SELECT * FROM usuario ORDER BY id_usuario ASC";
             $res = mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
 
             $vec = [];
@@ -21,46 +21,36 @@
         }
 
         public function eliminar($id){
-            if (empty($id) || !is_numeric($id)) {
-                $vec = [];
-                $vec['resultado'] = "ERROR";
-                $vec["mensaje"] = "Id usuario no valido para eliminar";
-                return $vec;
-            }
-            
-            $sql = "DELETE FROM usuario WHERE id_usuario = $id";
-            mysqli_query($this->conexion, $sql) or die('No elimino el registro');
+            $sql = "DELETE FROM usuario WHERE id_usuario = $id";                  
+            mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
 
             $vec = [];
             $vec['resultado'] = "OK";
-            $vec["mensaje"] = "Se elimino el registro";
+            $vec["mensaje"] = "Usuario eliminado";
 
             return $vec;
 
         }
 
         public function insertar($params){
-
-            $sql = "INSERT INTO usuario(nombre, stock, precio_compra, precio_venta, id_marca, id_usuario) 
-                    VALUES('$params->nombre', $params->stock, $params->precio_compra, $params->precio_venta, $params->id_marca, $params->id_usuario);";
-
-            mysqli_query($this->conexion, $sql) or die('No inserto el registro');
+            $sql = "INSERT INTO usuario(nombre, clave, correo, rol_usuario) 
+                    VALUES('$params->nombre', '$params->clave', '$params->correo', '$params->rol_usuario')";
+            mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
 
             $vec = [];
             $vec['resultado'] = "OK";
-            $vec["mensaje"] = "Se inserto el registro";
+            $vec["mensaje"] = "Usuario registrado correctamente";
 
             return $vec;
         }
 
         public function editar($id, $params){        
-            $sql = "UPDATE usuario SET nombre = '$params->nombre', stock = $params->stock, precio_compra = $params->precio_compra, precio_venta = $params->precio_venta, id_marca = $params->id_marca, id_usuario = $params->id_usuario WHERE id_producto = $id";
-
-            mysqli_query($this->conexion, $sql) or die('No edito el registro');
+            $sql = "UPDATE usuario SET nombre = '$params->nombre', clave = '$params->clave', correo = '$params->correo', rol_usuario = '$params->rol_usuario' WHERE id_usuario = $id";
+            mysqli_query($this->conexion, $sql) or die(mysqli_error($this->conexion));
 
             $vec = [];
             $vec['resultado'] = "OK";
-            $vec["mensaje"] = "Se edito el registro";
+            $vec["mensaje"] = "Usuario actualizado correctamente";
 
             return $vec;
         }

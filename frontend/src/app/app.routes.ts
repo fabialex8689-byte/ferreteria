@@ -32,7 +32,7 @@ export const routes: Routes = [
             {path: 'marca', component: Marca },
             {path: 'ciudad', component: Ciudad },
             {path: 'departamento', component: Departamento },
-            {path: 'usuario', component: Usuarios },
+            {path: 'usuarios', component: Usuarios },
             
         ]
             
